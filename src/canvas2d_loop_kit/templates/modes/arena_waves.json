@@ -1,0 +1,19 @@
+{
+  "mode_id": "arena_waves",
+  "label": "Arena Waves",
+  "summary": "Bounded top-down arena with symmetric cover obstacles, pooled wave hazards, and directional projectile emission.",
+  "grid_overrides": {
+    "layout_cols": 24,
+    "layout_rows": 14,
+    "hazard_wave_base_count": 4,
+    "hazard_wave_growth": 2,
+    "wave_target_count": 4,
+    "hazard_speed_px_s": 90.0,
+    "projectile_speed_px_s": 540.0,
+    "projectile_cooldown_ticks": 9,
+    "projectile_ttl_ticks": 85,
+    "collectible_target_count": 6,
+    "actor_speed_px_s": 235.0,
+    "actor_vitality_max": 4
+  }
+}

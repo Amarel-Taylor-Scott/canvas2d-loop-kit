@@ -1,0 +1,20 @@
+{
+  "mode_id": "side_integrator",
+  "label": "Side Integrator",
+  "summary": "Side-view kinematic velocity and gravity integrator with jump buffering, coyote time, platforms, and sweep hazards.",
+  "grid_overrides": {
+    "layout_cols": 42,
+    "layout_rows": 14,
+    "platform_gap_min_tiles": 2,
+    "platform_gap_max_tiles": 3,
+    "gravity_px_s2": 1250.0,
+    "jump_velocity_px_s": 510.0,
+    "coyote_ticks": 8,
+    "jump_buffer_ticks": 8,
+    "collectible_target_count": 6,
+    "hazard_wave_base_count": 3,
+    "hazard_speed_px_s": 95.0,
+    "actor_speed_px_s": 240.0,
+    "actor_vitality_max": 3
+  }
+}

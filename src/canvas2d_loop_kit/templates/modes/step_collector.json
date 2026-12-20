@@ -1,0 +1,18 @@
+{
+  "mode_id": "step_collector",
+  "label": "Step Collector",
+  "summary": "Seeded room and corridor traversal with patrol hazards, collectible nodes, and extraction goal.",
+  "grid_overrides": {
+    "layout_cols": 24,
+    "layout_rows": 14,
+    "layout_room_count": 5,
+    "layout_room_min_size": 4,
+    "layout_room_max_size": 7,
+    "layout_corridor_width": 2,
+    "collectible_target_count": 6,
+    "hazard_wave_base_count": 4,
+    "hazard_speed_px_s": 115.0,
+    "actor_speed_px_s": 225.0,
+    "actor_vitality_max": 3
+  }
+}

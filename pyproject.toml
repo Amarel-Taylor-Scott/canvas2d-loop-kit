@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canvas2d-loop-kit"
+version = "0.1.0"
+description = "Domain-agnostic, zero-dependency, grid-configured Canvas2D deterministic simulation loop toolkit with three runnable mode presets."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Teleion Labs" }]
+keywords = ["canvas2d", "simulation", "deterministic", "fixed-timestep", "spatial-hash", "procedural-layout", "configuration-grid"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+canvas2d-loop-kit = "canvas2d_loop_kit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+canvas2d_loop_kit = [
+  "templates/serve.mjs",
+  "templates/core/*.html",
+  "templates/core/*.js",
+  "templates/modes/*.json",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

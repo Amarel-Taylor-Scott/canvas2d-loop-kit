@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canvas2D Deterministic Loop Kit</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #020617;
+      --surface: #0f172a;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 70%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .metrics, .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #020617;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    .pill[data-state="running"] strong { color: var(--ok); }
+    .pill[data-state="paused"] strong { color: var(--warn); }
+    .pill[data-state="failed"] strong { color: var(--err); }
+    button, select {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button[data-active="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .stage-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 8px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+    .touch-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      gap: 6px;
+    }
+    .touch-btn {
+      width: 48px;
+      height: 44px;
+      font-size: 14px;
+      user-select: none;
+      touch-action: none;
+    }
+    .touch-btn.action {
+      width: 96px;
+      height: 48px;
+      border-color: var(--accent);
+    }
+    .touch-btn.active {
+      background: var(--accent);
+      color: #020617;
+    }
+    .help {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    #error-banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid var(--err);
+      color: #fecdd3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="error-banner" hidden></div>
+    <header class="hud">
+      <div class="metrics">
+        <span class="pill" id="status-pill">STATUS <strong id="status-val">RUNNING</strong></span>
+        <span class="pill">SCORE <strong id="score-val">0</strong></span>
+        <span class="pill">HP <strong id="vitality-val">3/3</strong></span>
+        <span class="pill">GOAL <strong id="progress-val">0/0</strong></span>
+        <span class="pill">TICK <strong id="tick-val">0</strong></span>
+        <span class="pill">SEED <strong id="seed-val">1337</strong></span>
+        <span class="pill">HASH <strong id="hash-val">00000000</strong></span>
+        <span class="pill">FPS <strong id="fps-val">60</strong></span>
+      </div>
+      <div class="controls">
+        <select id="mode-select" aria-label="Mode preset">
+          <option value="step_collector">step_collector</option>
+          <option value="side_integrator">side_integrator</option>
+          <option value="arena_waves">arena_waves</option>
+        </select>
+        <button id="pause-btn" type="button">Pause</button>
+        <button id="restart-btn" type="button">Restart</button>
+        <button id="debug-btn" type="button" data-active="false">Debug</button>
+        <button id="mute-btn" type="button" data-active="true">Audio: On</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <canvas id="viewport" width="960" height="540"></canvas>
+    </div>
+
+    <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
+      <div class="dpad">
+        <span></span>
+        <button class="touch-btn" type="button" data-control="up">Up</button>
+        <span></span>
+        <button class="touch-btn" type="button" data-control="left">L</button>
+        <button class="touch-btn" type="button" data-control="down">Dn</button>
+        <button class="touch-btn" type="button" data-control="right">R</button>
+      </div>
+      <button class="touch-btn action" type="button" data-control="action">Action</button>
+    </div>
+
+    <div class="help">
+      Arrows/WASD: Move | Space/Enter/J: Action | P/Esc: Pause | R: Restart | G/F3: Debug | M: Mute
+    </div>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

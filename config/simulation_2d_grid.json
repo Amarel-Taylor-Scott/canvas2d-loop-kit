@@ -1,0 +1,596 @@
+{
+  "schema_id": "simulation_2d_node_grid_v1",
+  "generation": 1,
+  "active_cell_id": "cell_baseline_balanced",
+  "description": "Domain-agnostic multi-dimensional configuration grid governing physics, viewport, tick-rate, layout, pooling, input buffering, audio synthesis, local server port, and conformance gate rules.",
+  "parameters": {
+    "grid_ledger_lifecycle": {
+      "type": "choice",
+      "active": [
+        "represented",
+        "applicable",
+        "proposed",
+        "dispatched",
+        "evaluated",
+        "verified",
+        "promoted"
+      ],
+      "values": [
+        [
+          "represented",
+          "applicable",
+          "proposed",
+          "dispatched",
+          "evaluated",
+          "verified",
+          "promoted"
+        ]
+      ]
+    },
+    "expansion_step_multiplier": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 8,
+      "active": 2
+    },
+    "json_indent_spaces": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 8,
+      "active": 2
+    },
+    "hash_preview_chars": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 32,
+      "active": 8
+    },
+    "http_ok_status": {
+      "type": "integer_range",
+      "low": 200,
+      "high": 200,
+      "active": 200
+    },
+    "server_bind_host": {
+      "type": "choice",
+      "values": [
+        "127.0.0.1",
+        "localhost"
+      ],
+      "active": "127.0.0.1"
+    },
+    "server_port": {
+      "type": "integer_range",
+      "low": 1024,
+      "high": 65535,
+      "active": 4173
+    },
+    "server_runtime_engine": {
+      "type": "choice",
+      "values": [
+        "node",
+        "python"
+      ],
+      "active": "node"
+    },
+    "server_startup_timeout_ms": {
+      "type": "integer_range",
+      "low": 500,
+      "high": 15000,
+      "active": 5000
+    },
+    "default_mode_id": {
+      "type": "choice",
+      "values": [
+        "step_collector",
+        "side_integrator",
+        "arena_waves"
+      ],
+      "active": "step_collector"
+    },
+    "default_seed": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 2147483647,
+      "active": 1337
+    },
+    "viewport_width_px": {
+      "type": "integer_range",
+      "low": 320,
+      "high": 1920,
+      "active": 960
+    },
+    "viewport_height_px": {
+      "type": "integer_range",
+      "low": 240,
+      "high": 1080,
+      "active": 540
+    },
+    "dpr_max_scale": {
+      "type": "float_range",
+      "low": 1.0,
+      "high": 3.0,
+      "active": 2.0
+    },
+    "tick_rate_hz": {
+      "type": "integer_range",
+      "low": 20,
+      "high": 120,
+      "active": 60
+    },
+    "max_frame_dt_ms": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 250,
+      "active": 100
+    },
+    "max_substeps_per_frame": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 16,
+      "active": 6
+    },
+    "tile_size_px": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 96,
+      "active": 40
+    },
+    "layout_cols": {
+      "type": "integer_range",
+      "low": 12,
+      "high": 64,
+      "active": 24
+    },
+    "layout_rows": {
+      "type": "integer_range",
+      "low": 9,
+      "high": 48,
+      "active": 14
+    },
+    "layout_room_count": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 12,
+      "active": 5
+    },
+    "layout_room_min_size": {
+      "type": "integer_range",
+      "low": 3,
+      "high": 8,
+      "active": 4
+    },
+    "layout_room_max_size": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 12,
+      "active": 7
+    },
+    "layout_corridor_width": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 4,
+      "active": 2
+    },
+    "spatial_hash_cell_px": {
+      "type": "integer_range",
+      "low": 24,
+      "high": 256,
+      "active": 80
+    },
+    "actor_radius_px": {
+      "type": "float_range",
+      "low": 6.0,
+      "high": 32.0,
+      "active": 12.0
+    },
+    "actor_speed_px_s": {
+      "type": "float_range",
+      "low": 80.0,
+      "high": 520.0,
+      "active": 220.0
+    },
+    "actor_accel_px_s2": {
+      "type": "float_range",
+      "low": 200.0,
+      "high": 4000.0,
+      "active": 1600.0
+    },
+    "actor_friction_ratio": {
+      "type": "float_range",
+      "low": 0.5,
+      "high": 0.99,
+      "active": 0.82
+    },
+    "actor_vitality_max": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 10,
+      "active": 3
+    },
+    "actor_invulnerable_ticks": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 180,
+      "active": 45
+    },
+    "gravity_px_s2": {
+      "type": "float_range",
+      "low": 0.0,
+      "high": 2800.0,
+      "active": 1250.0
+    },
+    "jump_velocity_px_s": {
+      "type": "float_range",
+      "low": 120.0,
+      "high": 900.0,
+      "active": 490.0
+    },
+    "coyote_ticks": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 20,
+      "active": 7
+    },
+    "jump_buffer_ticks": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 20,
+      "active": 8
+    },
+    "hazard_speed_px_s": {
+      "type": "float_range",
+      "low": 20.0,
+      "high": 400.0,
+      "active": 115.0
+    },
+    "hazard_radius_px": {
+      "type": "float_range",
+      "low": 6.0,
+      "high": 36.0,
+      "active": 13.0
+    },
+    "hazard_wave_base_count": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 24,
+      "active": 4
+    },
+    "hazard_wave_growth": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 8,
+      "active": 2
+    },
+    "wave_target_count": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 20,
+      "active": 4
+    },
+    "collectible_radius_px": {
+      "type": "float_range",
+      "low": 4.0,
+      "high": 24.0,
+      "active": 9.0
+    },
+    "collectible_score_value": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 500,
+      "active": 100
+    },
+    "collectible_target_count": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 40,
+      "active": 6
+    },
+    "projectile_speed_px_s": {
+      "type": "float_range",
+      "low": 120.0,
+      "high": 1200.0,
+      "active": 520.0
+    },
+    "projectile_radius_px": {
+      "type": "float_range",
+      "low": 2.0,
+      "high": 16.0,
+      "active": 5.0
+    },
+    "projectile_cooldown_ticks": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 60,
+      "active": 10
+    },
+    "projectile_ttl_ticks": {
+      "type": "integer_range",
+      "low": 10,
+      "high": 300,
+      "active": 90
+    },
+    "entity_pool_capacity": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 512,
+      "active": 96
+    },
+    "projectile_pool_capacity": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 256,
+      "active": 48
+    },
+    "particle_pool_capacity": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 512,
+      "active": 128
+    },
+    "input_buffer_capacity": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 256,
+      "active": 32
+    },
+    "audio_enabled": {
+      "type": "boolean",
+      "active": true
+    },
+    "audio_master_gain": {
+      "type": "float_range",
+      "low": 0.0,
+      "high": 0.5,
+      "active": 0.14
+    },
+    "audio_max_gain": {
+      "type": "float_range",
+      "low": 0.05,
+      "high": 1.0,
+      "active": 0.5
+    },
+    "audio_base_freq_hz": {
+      "type": "float_range",
+      "low": 110.0,
+      "high": 880.0,
+      "active": 260.0
+    },
+    "audio_envelope_ms": {
+      "type": "integer_range",
+      "low": 20,
+      "high": 600,
+      "active": 120
+    },
+    "debug_overlay_enabled": {
+      "type": "boolean",
+      "active": false
+    },
+    "hash_quantize_scale": {
+      "type": "integer_range",
+      "low": 10,
+      "high": 10000,
+      "active": 100
+    },
+    "camera_smooth_ratio": {
+      "type": "float_range",
+      "low": 0.05,
+      "high": 1.0,
+      "active": 0.18
+    },
+    "platform_gap_min_tiles": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 4,
+      "active": 2
+    },
+    "platform_gap_max_tiles": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 6,
+      "active": 3
+    },
+    "forbidden_naming_tokens": {
+      "type": "choice",
+      "values": [
+        [
+          "real_estate",
+          "healthcare",
+          "fintech",
+          "ecommerce",
+          "hospitality",
+          "mortgage",
+          "parcel",
+          "insurance",
+          "banking",
+          "retail",
+          "logistics",
+          "pharma",
+          "casino",
+          "payroll",
+          "invoice",
+          "tenant",
+          "broker",
+          "clinic",
+          "patient",
+          "arcade_clone",
+          "franchise"
+        ]
+      ],
+      "active": [
+        "real_estate",
+        "healthcare",
+        "fintech",
+        "ecommerce",
+        "hospitality",
+        "mortgage",
+        "parcel",
+        "insurance",
+        "banking",
+        "retail",
+        "logistics",
+        "pharma",
+        "casino",
+        "payroll",
+        "invoice",
+        "tenant",
+        "broker",
+        "clinic",
+        "patient",
+        "arcade_clone",
+        "franchise"
+      ]
+    },
+    "impure_kernel_tokens": {
+      "type": "choice",
+      "values": [
+        [
+          "document.",
+          "window.",
+          "Date.now",
+          "performance.now",
+          "Math.random",
+          "requestAnimationFrame",
+          "localStorage",
+          "sessionStorage",
+          "fetch(",
+          "AudioContext",
+          "webkitAudioContext",
+          "process.env"
+        ]
+      ],
+      "active": [
+        "document.",
+        "window.",
+        "Date.now",
+        "performance.now",
+        "Math.random",
+        "requestAnimationFrame",
+        "localStorage",
+        "sessionStorage",
+        "fetch(",
+        "AudioContext",
+        "webkitAudioContext",
+        "process.env"
+      ]
+    }
+  },
+  "constraints": [
+    {
+      "id": "viewport_width_ge_tile",
+      "kind": "greater_or_equal",
+      "left": "viewport_width_px",
+      "right": "tile_size_px"
+    },
+    {
+      "id": "viewport_height_ge_tile",
+      "kind": "greater_or_equal",
+      "left": "viewport_height_px",
+      "right": "tile_size_px"
+    },
+    {
+      "id": "spatial_hash_ge_actor_radius",
+      "kind": "greater_or_equal",
+      "left": "spatial_hash_cell_px",
+      "right": "actor_radius_px"
+    },
+    {
+      "id": "layout_cols_ge_room_min",
+      "kind": "greater_or_equal",
+      "left": "layout_cols",
+      "right": "layout_room_min_size"
+    },
+    {
+      "id": "layout_rows_ge_room_min",
+      "kind": "greater_or_equal",
+      "left": "layout_rows",
+      "right": "layout_room_min_size"
+    },
+    {
+      "id": "room_max_ge_room_min",
+      "kind": "greater_or_equal",
+      "left": "layout_room_max_size",
+      "right": "layout_room_min_size"
+    },
+    {
+      "id": "platform_gap_max_ge_min",
+      "kind": "greater_or_equal",
+      "left": "platform_gap_max_tiles",
+      "right": "platform_gap_min_tiles"
+    },
+    {
+      "id": "entity_pool_ge_hazard_base",
+      "kind": "greater_or_equal",
+      "left": "entity_pool_capacity",
+      "right": "hazard_wave_base_count"
+    },
+    {
+      "id": "input_buffer_ge_jump_buffer",
+      "kind": "greater_or_equal",
+      "left": "input_buffer_capacity",
+      "right": "jump_buffer_ticks"
+    },
+    {
+      "id": "audio_max_ge_master",
+      "kind": "greater_or_equal",
+      "left": "audio_max_gain",
+      "right": "audio_master_gain"
+    }
+  ],
+  "regimes": {
+    "regime_compact_mobile": {
+      "cell_id": "cell_compact_touch",
+      "overrides": {
+        "viewport_width_px": 480,
+        "viewport_height_px": 360,
+        "tick_rate_hz": 60,
+        "tile_size_px": 32,
+        "entity_pool_capacity": 64,
+        "particle_pool_capacity": 64
+      }
+    },
+    "regime_baseline_balanced": {
+      "cell_id": "cell_baseline_balanced",
+      "overrides": {
+        "viewport_width_px": 960,
+        "viewport_height_px": 540,
+        "tick_rate_hz": 60,
+        "tile_size_px": 40,
+        "entity_pool_capacity": 96,
+        "particle_pool_capacity": 128
+      }
+    },
+    "regime_high_density_arena": {
+      "cell_id": "cell_high_density_arena",
+      "overrides": {
+        "viewport_width_px": 1280,
+        "viewport_height_px": 720,
+        "tick_rate_hz": 60,
+        "spatial_hash_cell_px": 96,
+        "entity_pool_capacity": 224,
+        "projectile_pool_capacity": 96,
+        "particle_pool_capacity": 256
+      }
+    }
+  },
+  "ledger": {
+    "cell_baseline_balanced": {
+      "state": "promoted",
+      "regime": "regime_baseline_balanced",
+      "evidence": "Initial verified baseline preset for deterministic 60 Hz Canvas2D loop execution.",
+      "cost_ms": 0.42
+    },
+    "cell_compact_touch": {
+      "state": "verified",
+      "regime": "regime_compact_mobile",
+      "evidence": "Bounded compact viewport profile checked against all constraints.",
+      "cost_ms": 0.28
+    },
+    "cell_high_density_arena": {
+      "state": "evaluated",
+      "regime": "regime_high_density_arena",
+      "evidence": "Higher pool capacity preset awaiting runtime soak verification before promotion.",
+      "cost_ms": 0.91
+    }
+  }
+}
