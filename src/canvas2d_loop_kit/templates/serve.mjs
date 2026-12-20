@@ -43,7 +43,12 @@ const envPort = process.env.PORT !== undefined ? Number(process.env.PORT) : null
 const port = envPort !== null && Number.isFinite(envPort) ? envPort : readDefaultPort(staticRoot);
 
 function safeResolve(urlPath) {
-  const clean = decodeURIComponent(urlPath.split("?")[0].split("#")[0]);
+  let clean;
+  try {
+    clean = decodeURIComponent(urlPath.split("?")[0].split("#")[0]);
+  } catch {
+    return null;
+  }
   const rel = clean === "/" ? "index.html" : clean.replace(/^\/+/, "");
   const resolved = path.resolve(staticRoot, rel);
   if (resolved !== staticRoot && !resolved.startsWith(staticRoot + path.sep)) {
