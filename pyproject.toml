@@ -28,8 +28,12 @@ dev = ["pytest>=7"]
 [project.scripts]
 canvas2d-loop-kit = "canvas2d_loop_kit.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["canvas2d_loop_kit", "canvas2d_loop_kit.config"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"canvas2d_loop_kit.config" = "config"
 
 [tool.setuptools.package-data]
 canvas2d_loop_kit = [
@@ -38,6 +42,7 @@ canvas2d_loop_kit = [
   "templates/core/*.js",
   "templates/modes/*.json",
 ]
+"canvas2d_loop_kit.config" = ["*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
