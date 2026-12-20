@@ -37,6 +37,7 @@ packages = ["canvas2d_loop_kit", "canvas2d_loop_kit.config"]
 
 [tool.setuptools.package-data]
 canvas2d_loop_kit = [
+  "templates/*.html",
   "templates/serve.mjs",
   "templates/core/*.html",
   "templates/core/*.js",

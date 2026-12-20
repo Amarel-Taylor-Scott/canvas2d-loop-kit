@@ -18,4 +18,5 @@ Scaffold, validate, test, and serve deterministic fixed-timestep Canvas2D simula
 2. Scaffold a standalone project: `PYTHONPATH=src python3 -m canvas2d_loop_kit.cli init ./my-loop --mode arena_waves --seed 1337` (or `step_collector`, `side_integrator`).
 3. Validate conformance, naming, and bounds: `PYTHONPATH=src python3 -m canvas2d_loop_kit.cli validate ./my-loop`.
 4. Serve locally: `PYTHONPATH=src python3 -m canvas2d_loop_kit.cli serve ./my-loop` (or `node serve.mjs` inside `./my-loop`).
-5. Run verification tests: `PYTHONPATH=src python3 -m pytest -q` and `npm test` (`node --test tests/test_kernel_determinism.mjs`).
+5. Export a self-contained `draft_only` looping Canvas2D intro card: `PYTHONPATH=src python3 -m canvas2d_loop_kit.cli intro-card ./intro.html --title "Title" --subtitle "Subtitle" --palette slate_cyan --fps 30 --duration 6 --seed 1337`.
+6. Run verification tests: `PYTHONPATH=src python3 -m pytest -q` and `npm test` (`node --test tests/test_kernel_determinism.mjs`).

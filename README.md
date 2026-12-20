@@ -17,6 +17,7 @@ Every physics, viewport, tick-rate, layout, object pool, input buffer, audio syn
   - `side_integrator`: side-view kinematic integrator with gravity, jump buffering, coyote time, platforms, sweeps, and goal beacon.
   - `arena_waves`: bounded arena with directional projectile emission, pooled hazard waves, and energy node collection.
 - **Zero-dependency static server** (`serve.mjs`): localhost HTTP server bound to `127.0.0.1` with path traversal protection.
+- **Deterministic intro card exporter** (`intro_card.py`, `templates/intro_card.html`): exports a self-contained single-file HTML5 Canvas2D looping card (`draft_only`) with zero external assets, embedded Mulberry32 PRNG, customizable title/subtitle/palette/FPS/duration/dimensions, and seamless periodic looping.
 - **Conformance gates** (`gates.py`): AST check enforcing zero hardcoded numeric magic literals in `src/canvas2d_loop_kit/*.py`, domain-agnostic naming checks, and template purity/bounds verification.
 
 ## Quick Start
@@ -39,6 +40,16 @@ PYTHONPATH=src python3 -m canvas2d_loop_kit.cli validate ./my-loop
 
 # Serve the scaffolded project locally on 127.0.0.1
 PYTHONPATH=src python3 -m canvas2d_loop_kit.cli serve ./my-loop
+
+# Export a self-contained single-file looping intro card (draft_only)
+PYTHONPATH=src python3 -m canvas2d_loop_kit.cli intro-card ./intro.html \
+  --title "Signal Bench" \
+  --subtitle "Seeded deterministic preview" \
+  --palette obsidian_amber \
+  --fps 30 \
+  --duration 6 \
+  --seed 2026 \
+  --manifest-out ./intro_manifest.json
 ```
 
 Or run a scaffolded project directly with Node:

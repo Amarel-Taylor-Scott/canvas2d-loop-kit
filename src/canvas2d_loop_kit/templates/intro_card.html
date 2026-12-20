@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="artifact-status" content="__DRAFT_STATUS__">
+  <meta name="generator" content="canvas2d-loop-kit">
+  <title>__PAGE_TITLE__ (__DRAFT_STATUS__)</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg-start: __BG_START__;
+      --bg-end: __BG_END__;
+      --surface: __SURFACE__;
+      --ink: __INK_PRIMARY__;
+      --muted: __INK_MUTED__;
+      --accent: __ACCENT_PRIMARY__;
+      --badge-bg: __BADGE_BG__;
+      --badge-fg: __BADGE_FG__;
+      --grid-line: __GRID_LINE__;
+      --font-sans: __FONT_STACK__;
+      --font-mono: __MONO_STACK__;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: radial-gradient(circle at 20% 15%, var(--bg-end), var(--bg-start));
+    }
+    .stage-wrap {
+      width: min(100%, __INITIAL_WIDTH__px);
+      aspect-ratio: __INITIAL_WIDTH__ / __INITIAL_HEIGHT__;
+      position: relative;
+      border: 1px solid var(--grid-line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .control-bar {
+      width: min(100%, __INITIAL_WIDTH__px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--grid-line);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    .control-bar.hidden {
+      display: none;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+      border: 1px solid var(--accent);
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--grid-line);
+      border-radius: 6px;
+      padding: 5px 10px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: var(--accent);
+    }
+    input[type="range"] {
+      flex: 1 1 140px;
+      min-width: 120px;
+      accent-color: var(--accent);
+    }
+    .meta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <canvas id="intro-canvas" width="__INITIAL_WIDTH__" height="__INITIAL_HEIGHT__" aria-label="__PAGE_TITLE__"></canvas>
+  </div>
+  <div id="control-bar" class="control-bar" role="region" aria-label="Loop playback controls">
+    <span class="badge" data-status="__DRAFT_STATUS__">__DRAFT_STATUS__</span>
+    <button id="btn-toggle" type="button">Pause</button>
+    <button id="btn-reset" type="button">Reset</button>
+    <input id="frame-scrubber" type="range" min="0" max="1" value="0" aria-label="Frame index">
+    <div class="meta-group">
+      <span id="readout-frame">frame 0/0</span>
+      <span id="readout-seed">seed 0</span>
+      <span id="readout-hash">hash 00000000</span>
+    </div>
+  </div>
+  <script id="intro-card-manifest" type="application/json">__CONFIG_JSON__</script>
+  <script>
+(() => {
+  "use strict";
+
+  __PRNG_SOURCE__
+
+  const TWO_PI = Math.PI + Math.PI;
+  const HALF_PI = Math.PI * 0.5;
+
+  function loadEmbeddedManifest() {
+    if (typeof globalThis.__INTRO_CARD_CONFIG__ === "object" && globalThis.__INTRO_CARD_CONFIG__ !== null) {
+      return globalThis.__INTRO_CARD_CONFIG__;
+    }
+    if (typeof document !== "undefined") {
+      const el = document.getElementById("intro-card-manifest");
+      if (el && el.textContent) {
+        return JSON.parse(el.textContent);
+      }
+    }
+    throw new Error("Intro card manifest not found");
+  }
+
+  function clampUnit(value) {
+    if (value < 0) return 0;
+    if (value > 1) return 1;
+    return value;
+  }
+
+  function easeOutCubic(t) {
+    const u = 1 - clampUnit(t);
+    return 1 - u * u * u;
+  }
+
+  function buildScenePlan(config, seedOverride) {
+    const activeSeed = normalizeSeed(seedOverride === undefined ? config.seed : seedOverride);
+    const rng = createPrng(activeSeed);
+    const width = Number(config.width_px);
+    const height = Number(config.height_px);
+    const minDim = Math.min(width, height);
+    const particleCount = Number(config.particle_count);
+    const ringCount = Number(config.ring_count);
+    const barCount = Number(config.bar_count);
+    const cyclesBase = Math.max(1, Math.round(Number(config.loop_cycles_base)));
+    const orbitBase = minDim * Number(config.orbit_radius_ratio);
+    const minRadius = Number(config.particle_min_radius_px);
+    const maxRadius = Number(config.particle_max_radius_px);
+
+    const particles = [];
+    for (let i = 0; i < particleCount; i += 1) {
+      particles.push({
+        baseAngle: rng.nextRange(0, TWO_PI),
+        radiusRatio: rng.nextRange(0.28, 1.0),
+        radialWobbleRatio: rng.nextRange(0.02, 0.14),
+        orbitCycles: rng.nextInt(1, cyclesBase) * (rng.next() < 0.5 ? 1 : -1),
+        wobbleCycles: rng.nextInt(1, cyclesBase + 1),
+        wobblePhase: rng.nextRange(0, TWO_PI),
+        size: rng.nextRange(minRadius, maxRadius),
+        alpha: rng.nextRange(0.28, 0.92),
+        useSecondary: rng.next() >= 0.62,
+      });
+    }
+
+    const rings = [];
+    for (let i = 0; i < ringCount; i += 1) {
+      const slot = ringCount > 1 ? i / (ringCount - 1) : 0.5;
+      rings.push({
+        radius: orbitBase * (0.42 + slot * 0.66),
+        startOffset: rng.nextRange(0, TWO_PI),
+        arcSpan: rng.nextRange(Math.PI * 0.28, Math.PI * 1.15),
+        spinCycles: rng.nextInt(1, cyclesBase) * (i % 2 === 0 ? 1 : -1),
+        lineWidth: rng.nextRange(1.25, 3.2),
+        alpha: rng.nextRange(0.2, 0.65),
+        useSecondary: i % 2 === 1,
+        dashed: rng.next() < 0.45,
+      });
+    }
+
+    const bars = [];
+    for (let i = 0; i < barCount; i += 1) {
+      bars.push({
+        baseWeight: rng.nextRange(0.22, 0.92),
+        phaseOffset: rng.nextRange(0, TWO_PI),
+        cycles: rng.nextInt(1, cyclesBase + 1),
+        useSecondary: rng.next() >= 0.55,
+      });
+    }
+
+    const gridDrift = {
+      offsetX: rng.nextRange(0, 1),
+      offsetY: rng.nextRange(0, 1),
+      cycles: rng.nextInt(1, cyclesBase),
+    };
+
+    return {
+      seed: activeSeed,
+      width,
+      height,
+      minDim,
+      orbitBase,
+      particles,
+      rings,
+      bars,
+      gridDrift,
+    };
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const clean = String(text || "").trim();
+    if (!clean) return [];
+    const words = clean.split(/\s+/);
+    const lines = [];
+    let current = words[0];
+    for (let i = 1; i < words.length; i += 1) {
+      const candidate = current + " " + words[i];
+      const measured = ctx && typeof ctx.measureText === "function"
+        ? ctx.measureText(candidate).width
+        : candidate.length * 14;
+      if (measured <= maxWidth) {
+        current = candidate;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+    return lines;
+  }
+
+  function computeEnvelope(phase, config) {
+    const introSpan = Math.max(0.01, Number(config.intro_settle_ratio));
+    const outroSpan = Math.max(0.01, Number(config.outro_fade_ratio));
+    const enter = phase < introSpan ? easeOutCubic(phase / introSpan) : 1;
+    const exitStart = 1 - outroSpan;
+    const leave = phase > exitStart ? easeOutCubic((1 - phase) / outroSpan) : 1;
+    return clampUnit(Math.min(enter, leave));
+  }
+
+  function computeFramePositions(plan, config, frameIndex) {
+    const totalFrames = Math.max(1, Number(config.total_frames));
+    const wrapped = ((Math.trunc(frameIndex) % totalFrames) + totalFrames) % totalFrames;
+    const phase = wrapped / totalFrames;
+    const cx = plan.width * 0.5;
+    const cy = plan.height * 0.5;
+    const envelope = computeEnvelope(phase, config);
+    const q = Math.max(10, Number(config.quantize_scale));
+    const quant = (n) => Math.round(n * q) / q;
+
+    const nodes = plan.particles.map((p) => {
+      const angle = p.baseAngle + TWO_PI * p.orbitCycles * phase;
+      const wobble = Math.sin(TWO_PI * p.wobbleCycles * phase + p.wobblePhase) * p.radialWobbleRatio;
+      const r = plan.orbitBase * (p.radiusRatio + wobble);
+      return {
+        x: quant(cx + Math.cos(angle) * r),
+        y: quant(cy + Math.sin(angle) * r),
+        size: p.size,
+        alpha: p.alpha,
+        useSecondary: p.useSecondary,
+      };
+    });
+
+    const ringStates = plan.rings.map((ring) => {
+      const start = ring.startOffset + TWO_PI * ring.spinCycles * phase;
+      return {
+        radius: ring.radius,
+        start: quant(start),
+        end: quant(start + ring.arcSpan),
+        lineWidth: ring.lineWidth,
+        alpha: ring.alpha,
+        useSecondary: ring.useSecondary,
+        dashed: ring.dashed,
+      };
+    });
+
+    const barHeights = plan.bars.map((bar) => {
+      const wave = 0.5 + 0.5 * Math.sin(TWO_PI * bar.cycles * phase + bar.phaseOffset);
+      return quant(bar.baseWeight * wave);
+    });
+
+    return {
+      frameIndex: wrapped,
+      totalFrames,
+      phase: quant(phase),
+      envelope: quant(envelope),
+      nodes,
+      ringStates,
+      barHeights,
+    };
+  }
+
+  function computeFrameHashFromState(plan, config, frameState) {
+    const tokens = [
+      String(plan.seed),
+      String(config.artifact_status),
+      String(frameState.frameIndex),
+      String(frameState.totalFrames),
+      String(frameState.phase),
+      String(frameState.envelope),
+    ];
+    for (let i = 0; i < frameState.nodes.length; i += 1) {
+      const n = frameState.nodes[i];
+      tokens.push(n.x + "," + n.y);
+    }
+    for (let i = 0; i < frameState.ringStates.length; i += 1) {
+      tokens.push(String(frameState.ringStates[i].start));
+    }
+    for (let i = 0; i < frameState.barHeights.length; i += 1) {
+      tokens.push(String(frameState.barHeights[i]));
+    }
+    return hashTokens(tokens);
+  }
+
+  function drawFrame(ctx, plan, config, frameState) {
+    const w = plan.width;
+    const h = plan.height;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const pal = config.palette;
+    const safeMargin = plan.minDim * Number(config.safe_margin_ratio);
+    const linkMaxDist = plan.minDim * Number(config.link_max_distance_ratio);
+    const linkMaxDistSq = linkMaxDist * linkMaxDist;
+    const typoScale = Number(config.typography_scale);
+    const phaseAngle = TWO_PI * frameState.phase;
+
+    ctx.save();
+    if (typeof ctx.createLinearGradient === "function") {
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, pal.background_start);
+      bgGrad.addColorStop(1, pal.background_end);
+      ctx.fillStyle = bgGrad;
+    } else {
+      ctx.fillStyle = pal.background_start;
+    }
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle looping background grid
+    const gridStep = Math.max(24, Math.round(plan.minDim / 14));
+    const shiftX = ((plan.gridDrift.offsetX + Math.sin(phaseAngle * plan.gridDrift.cycles) * 0.5) * gridStep) % gridStep;
+    const shiftY = ((plan.gridDrift.offsetY + Math.cos(phaseAngle * plan.gridDrift.cycles) * 0.5) * gridStep) % gridStep;
+    ctx.strokeStyle = pal.grid_line;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath();
+    for (let x = shiftX - gridStep; x <= w + gridStep; x += gridStep) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+    }
+    for (let y = shiftY - gridStep; y <= h + gridStep; y += gridStep) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+    }
+    ctx.stroke();
+
+    // Soft center glow
+    if (typeof ctx.createRadialGradient === "function") {
+      ctx.globalAlpha = 0.22;
+      const glow = ctx.createRadialGradient(cx, cy, plan.minDim * 0.04, cx, cy, plan.orbitBase * 1.4);
+      glow.addColorStop(0, pal.accent_primary);
+      glow.addColorStop(1, pal.background_start);
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Concentric seeded orbital rings
+    for (let i = 0; i < frameState.ringStates.length; i += 1) {
+      const r = frameState.ringStates[i];
+      ctx.save();
+      ctx.globalAlpha = r.alpha;
+      ctx.strokeStyle = r.useSecondary ? pal.accent_secondary : pal.accent_primary;
+      ctx.lineWidth = r.lineWidth;
+      if (typeof ctx.setLineDash === "function") {
+        ctx.setLineDash(r.dashed ? [10, 8] : []);
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, r.radius, r.start, r.end);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Proximity chords between drifting seeded nodes
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.accent_primary;
+    for (let i = 0; i < frameState.nodes.length; i += 1) {
+      const a = frameState.nodes[i];
+      for (let j = i + 1; j < frameState.nodes.length; j += 1) {
+        const b = frameState.nodes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq > 0 && dSq < linkMaxDistSq) {
+          ctx.globalAlpha = (1 - dSq / linkMaxDistSq) * 0.24;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Seeded particle nodes
+    for (let i = 0; i < frameState.nodes.length; i += 1) {
+      const node = frameState.nodes[i];
+      ctx.globalAlpha = node.alpha;
+      ctx.fillStyle = node.useSecondary ? pal.accent_secondary : pal.accent_primary;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.size, 0, TWO_PI);
+      ctx.fill();
+    }
+
+    // Kinetic spectrum baseline bars
+    const barCount = frameState.barHeights.length;
+    const barAreaW = w - safeMargin * 2;
+    const barGap = Math.max(4, barAreaW / Math.max(1, barCount * 4));
+    const barW = Math.max(3, (barAreaW - barGap * (barCount - 1)) / Math.max(1, barCount));
+    const barMaxH = plan.minDim * 0.11;
+    const barBaseY = h - safeMargin - 12;
+    for (let i = 0; i < barCount; i += 1) {
+      const bh = Math.max(3, frameState.barHeights[i] * barMaxH);
+      const bx = safeMargin + i * (barW + barGap);
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = plan.bars[i].useSecondary ? pal.accent_secondary : pal.accent_primary;
+      ctx.fillRect(bx, barBaseY - bh, barW, bh);
+    }
+
+    // Central title plate
+    const maxTextW = w - safeMargin * 2.5;
+    const titleSize = Math.max(20, Math.round(plan.minDim * 0.082 * typoScale));
+    const subSize = Math.max(13, Math.round(plan.minDim * 0.032 * typoScale));
+    const risePx = (1 - frameState.envelope) * plan.minDim * 0.035;
+    ctx.globalAlpha = 0.2 + 0.8 * frameState.envelope;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.font = "700 " + titleSize + "px " + config.font_stack;
+    const titleLines = wrapLines(ctx, config.title, maxTextW);
+    const titleLineH = titleSize * 1.15;
+    const totalTitleH = titleLines.length * titleLineH;
+
+    ctx.font = "400 " + subSize + "px " + config.font_stack;
+    const subLines = wrapLines(ctx, config.subtitle, maxTextW);
+    const subLineH = subSize * 1.3;
+    const gapH = subLines.length > 0 ? Math.round(subSize * 0.8) : 0;
+    const totalBlockH = totalTitleH + gapH + subLines.length * subLineH;
+    const blockStartY = cy - totalBlockH * 0.5 + risePx;
+
+    ctx.font = "700 " + titleSize + "px " + config.font_stack;
+    ctx.fillStyle = pal.ink_primary;
+    for (let i = 0; i < titleLines.length; i += 1) {
+      ctx.fillText(titleLines[i], cx, blockStartY + titleLineH * (i + 0.5));
+    }
+
+    ctx.font = "400 " + subSize + "px " + config.font_stack;
+    ctx.fillStyle = pal.ink_muted;
+    const subStartY = blockStartY + totalTitleH + gapH;
+    for (let i = 0; i < subLines.length; i += 1) {
+      ctx.fillText(subLines[i], cx, subStartY + subLineH * (i + 0.5));
+    }
+
+    // Accent divider line
+    const dividerW = Math.min(maxTextW * 0.55, plan.minDim * 0.36) * (0.35 + 0.65 * frameState.envelope);
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = pal.accent_primary;
+    ctx.fillRect(cx - dividerW * 0.5, blockStartY + totalTitleH + gapH * 0.35, dividerW, 3);
+
+    // Top-right explicit draft_only badge on the canvas itself
+    const badgeFontSize = Math.max(11, Math.round(plan.minDim * 0.02));
+    const badgeText = String(config.artifact_status).toUpperCase();
+    ctx.font = "700 " + badgeFontSize + "px " + config.mono_stack;
+    const badgeTextW = typeof ctx.measureText === "function" ? ctx.measureText(badgeText).width : badgeText.length * 8;
+    const badgePadX = 12;
+    const badgeH = badgeFontSize + 12;
+    const badgeW = badgeTextW + badgePadX * 2;
+    const badgeX = w - safeMargin - badgeW;
+    const badgeY = safeMargin;
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = pal.badge_bg;
+    ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+    ctx.strokeStyle = pal.accent_primary;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
+    ctx.fillStyle = pal.badge_fg;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(badgeText, badgeX + badgePadX, badgeY + badgeH * 0.5);
+
+    // Top-left seed marker
+    ctx.fillStyle = pal.ink_muted;
+    ctx.globalAlpha = 0.78;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SEED " + plan.seed + " | " + config.fps + " FPS", safeMargin, badgeY + badgeH * 0.5);
+
+    // Bottom loop progress bar
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = pal.grid_line;
+    ctx.fillRect(safeMargin, h - safeMargin + 2, barAreaW, 4);
+    ctx.fillStyle = pal.accent_primary;
+    ctx.fillRect(safeMargin, h - safeMargin + 2, barAreaW * frameState.phase, 4);
+
+    ctx.restore();
+  }
+
+  function createController(canvas, config) {
+    const ctx = canvas.getContext("2d");
+    let plan = buildScenePlan(config, config.seed);
+    const totalFrames = Math.max(1, Number(config.total_frames));
+    const fps = Math.max(1, Number(config.fps));
+    const frameDurationMs = 1000 / fps;
+    const dtCapMs = Math.max(frameDurationMs, Number(config.frame_dt_ms_cap || 100));
+    let currentFrame = 0;
+    let currentHash = "";
+    let playing = true;
+    let accumulatorMs = 0;
+    let lastTimestamp = null;
+    let rafHandle = null;
+
+    function syncReadouts() {
+      if (typeof document === "undefined") return;
+      const frameEl = document.getElementById("readout-frame");
+      const seedEl = document.getElementById("readout-seed");
+      const hashEl = document.getElementById("readout-hash");
+      const scrubEl = document.getElementById("frame-scrubber");
+      const toggleEl = document.getElementById("btn-toggle");
+      if (frameEl) frameEl.textContent = "frame " + currentFrame + "/" + totalFrames;
+      if (seedEl) seedEl.textContent = "seed " + plan.seed;
+      if (hashEl) hashEl.textContent = "hash " + currentHash;
+      if (scrubEl) {
+        scrubEl.max = String(totalFrames);
+        scrubEl.value = String(currentFrame);
+      }
+      if (toggleEl) toggleEl.textContent = playing ? "Pause" : "Play";
+    }
+
+    function renderFrame(frameIndex) {
+      const state = computeFramePositions(plan, config, frameIndex);
+      currentFrame = state.frameIndex;
+      currentHash = computeFrameHashFromState(plan, config, state);
+      drawFrame(ctx, plan, config, state);
+      syncReadouts();
+      return {
+        frame: currentFrame,
+        totalFrames,
+        phase: state.phase,
+        hash: currentHash,
+        seed: plan.seed,
+        artifactStatus: config.artifact_status,
+      };
+    }
+
+    function computeFrameHash(frameIndex) {
+      const state = computeFramePositions(plan, config, frameIndex);
+      return computeFrameHashFromState(plan, config, state);
+    }
+
+    function tick(timestamp) {
+      if (!playing) {
+        rafHandle = null;
+        return;
+      }
+      if (lastTimestamp === null) {
+        lastTimestamp = timestamp;
+      }
+      const rawDt = Math.max(0, timestamp - lastTimestamp);
+      const dt = Math.min(rawDt, dtCapMs);
+      lastTimestamp = timestamp;
+      accumulatorMs += dt;
+      while (accumulatorMs >= frameDurationMs) {
+        accumulatorMs -= frameDurationMs;
+        renderFrame((currentFrame + 1) % totalFrames);
+      }
+      if (typeof requestAnimationFrame === "function") {
+        rafHandle = requestAnimationFrame(tick);
+      }
+    }
+
+    function play() {
+      playing = true;
+      lastTimestamp = null;
+      syncReadouts();
+      if (rafHandle === null && typeof requestAnimationFrame === "function") {
+        rafHandle = requestAnimationFrame(tick);
+      }
+    }
+
+    function pause() {
+      playing = false;
+      if (rafHandle !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(rafHandle);
+        rafHandle = null;
+      }
+      syncReadouts();
+    }
+
+    function setSeed(newSeed) {
+      plan = buildScenePlan(config, newSeed);
+      return renderFrame(currentFrame);
+    }
+
+    function reset() {
+      accumulatorMs = 0;
+      return renderFrame(0);
+    }
+
+    return {
+      metadata: config,
+      renderFrame,
+      setFrame: (idx) => {
+        pause();
+        return renderFrame(idx);
+      },
+      computeFrameHash,
+      getManifest: () => config,
+      play,
+      pause,
+      reset,
+      setSeed,
+      isPlaying: () => playing,
+      getAngleSpanCheck: () => ({ twoPi: TWO_PI, halfPi: HALF_PI }),
+    };
+  }
+
+  const manifest = loadEmbeddedManifest();
+  const targetCanvas =
+    typeof globalThis.__INTRO_CARD_CANVAS__ === "object" && globalThis.__INTRO_CARD_CANVAS__ !== null
+      ? globalThis.__INTRO_CARD_CANVAS__
+      : typeof document !== "undefined"
+        ? document.getElementById("intro-canvas")
+        : null;
+
+  if (targetCanvas) {
+    const controller = createController(targetCanvas, manifest);
+    globalThis.__INTRO_CARD__ = controller;
+
+    if (typeof window !== "undefined" && typeof document !== "undefined") {
+      const params = new URLSearchParams(window.location.search || "");
+      if (params.has("seed")) {
+        controller.setSeed(Number(params.get("seed")));
+      }
+      const hudEl = document.getElementById("control-bar");
+      if (hudEl && params.get("hud") === "0") {
+        hudEl.classList.add("hidden");
+      }
+      const toggleBtn = document.getElementById("btn-toggle");
+      const resetBtn = document.getElementById("btn-reset");
+      const scrubber = document.getElementById("frame-scrubber");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          if (controller.isPlaying()) controller.pause();
+          else controller.play();
+        });
+      }
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => controller.reset());
+      }
+      if (scrubber) {
+        scrubber.addEventListener("input", () => {
+          controller.setFrame(Number(scrubber.value));
+        });
+      }
+      window.addEventListener("keydown", (event) => {
+        if (event.key === " " || event.key === "p" || event.key === "P") {
+          event.preventDefault();
+          if (controller.isPlaying()) controller.pause();
+          else controller.play();
+        } else if (event.key === "r" || event.key === "R") {
+          controller.reset();
+        } else if (event.key === "h" || event.key === "H") {
+          if (hudEl) hudEl.classList.toggle("hidden");
+        }
+      });
+
+      const initialFrame = params.has("frame") ? Number(params.get("frame")) : 0;
+      controller.renderFrame(initialFrame);
+      if (params.get("autoplay") === "0") {
+        controller.pause();
+      } else {
+        controller.play();
+      }
+    } else {
+      controller.renderFrame(0);
+    }
+  }
+})();
+  </script>
+</body>
+</html>

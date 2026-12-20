@@ -15,6 +15,13 @@ from typing import Optional, Sequence
 
 from .gates import run_all_gates
 from .grid_runtime import GridValidationError, NodeGrid, load_default_grid
+from .intro_card import (
+    build_intro_card_spec,
+    export_intro_card,
+    list_intro_palettes,
+    load_intro_card_grid,
+    render_intro_card_html,
+)
 from .scaffold import default_templates_dir, list_modes, scaffold_project, validate_scaffold_dir
 
 
@@ -74,6 +81,39 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
         choices=("json", "text"),
         help="Output format",
     )
+
+    intro_parser = subparsers.add_parser(
+        "intro-card",
+        help="Export a self-contained single-file HTML5 Canvas2D looping intro card (draft_only).",
+    )
+    intro_parser.add_argument("output", type=str, help="Destination HTML file path, or '-' for stdout")
+    intro_parser.add_argument("--title", type=str, default=None, help="Card title text")
+    intro_parser.add_argument("--subtitle", type=str, default=None, help="Card subtitle text")
+    intro_parser.add_argument(
+        "--palette",
+        dest="palette_id",
+        type=str,
+        default=None,
+        choices=list_intro_palettes(),
+        help="Named palette identifier",
+    )
+    intro_parser.add_argument(
+        "--palette-json",
+        type=str,
+        default="",
+        help="Optional JSON object overriding named palette hex colors",
+    )
+    intro_parser.add_argument("--fps", type=int, default=None, help="Frames per second")
+    intro_parser.add_argument("--duration", dest="duration_s", type=float, default=None, help="Loop duration in seconds")
+    intro_parser.add_argument("--width", dest="width_px", type=int, default=None, help="Canvas width in px")
+    intro_parser.add_argument("--height", dest="height_px", type=int, default=None, help="Canvas height in px")
+    intro_parser.add_argument("--seed", type=int, default=None, help="Deterministic PRNG integer seed")
+    intro_parser.add_argument("--particles", dest="particle_count", type=int, default=None, help="Seeded node count")
+    intro_parser.add_argument("--rings", dest="ring_count", type=int, default=None, help="Orbital ring count")
+    intro_parser.add_argument("--bars", dest="bar_count", type=int, default=None, help="Baseline bar count")
+    intro_parser.add_argument("--regime", type=str, default=None, help="Intro card grid regime preset")
+    intro_parser.add_argument("--intro-grid", type=str, default="", help="Optional path to intro_card_grid.json")
+    intro_parser.add_argument("--manifest-out", type=str, default="", help="Optional JSON manifest receipt path")
     return parser
 
 
@@ -162,6 +202,59 @@ def _cmd_grid_status(args: argparse.Namespace, grid: NodeGrid) -> int:
     return 0
 
 
+def _cmd_intro_card(args: argparse.Namespace, grid: NodeGrid) -> int:
+    palette_overrides = None
+    if args.palette_json:
+        parsed = json.loads(args.palette_json)
+        if not isinstance(parsed, dict):
+            raise ValueError("--palette-json must decode to a JSON object")
+        palette_overrides = {str(k): str(v) for k, v in parsed.items()}
+
+    grid_path = args.intro_grid if args.intro_grid else None
+    manifest_out = args.manifest_out if args.manifest_out else None
+    if args.output == "-":
+        spec = build_intro_card_spec(
+            title=args.title,
+            subtitle=args.subtitle,
+            palette_id=args.palette_id,
+            palette_overrides=palette_overrides,
+            fps=args.fps,
+            duration_s=args.duration_s,
+            width_px=args.width_px,
+            height_px=args.height_px,
+            seed=args.seed,
+            particle_count=args.particle_count,
+            ring_count=args.ring_count,
+            bar_count=args.bar_count,
+            regime=args.regime,
+            grid_path=grid_path,
+        )
+        sys.stdout.write(render_intro_card_html(spec))
+        return 0
+
+    receipt = export_intro_card(
+        args.output,
+        title=args.title,
+        subtitle=args.subtitle,
+        palette_id=args.palette_id,
+        palette_overrides=palette_overrides,
+        fps=args.fps,
+        duration_s=args.duration_s,
+        width_px=args.width_px,
+        height_px=args.height_px,
+        seed=args.seed,
+        particle_count=args.particle_count,
+        ring_count=args.ring_count,
+        bar_count=args.bar_count,
+        regime=args.regime,
+        grid_path=grid_path,
+        manifest_out=manifest_out,
+    )
+    intro_grid = load_intro_card_grid(grid_path)
+    _emit_json(receipt, intro_grid.get_int("json_indent_spaces"))
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint returning 0 on success and 1 on error."""
     pre_parser = argparse.ArgumentParser(add_help=False)
@@ -184,6 +277,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return _cmd_serve(args, grid)
         if args.command == "grid-status":
             return _cmd_grid_status(args, grid)
+        if args.command == "intro-card":
+            return _cmd_intro_card(args, grid)
     except (OSError, ValueError, GridValidationError) as exc:
         sys.stderr.write(f"Error: {exc}\n")
         return 1

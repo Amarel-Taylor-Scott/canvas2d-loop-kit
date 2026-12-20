@@ -1,0 +1,323 @@
+{
+  "schema_id": "universal.intro_card_grid.v1",
+  "generation": 1,
+  "active_cell_id": "cell_intro_landscape_hd",
+  "description": "Domain-agnostic configuration grid governing deterministic single-file HTML5 Canvas2D looping intro card exports labeled draft_only.",
+  "parameters": {
+    "grid_ledger_lifecycle": {
+      "type": "choice",
+      "active": [
+        "represented",
+        "applicable",
+        "proposed",
+        "dispatched",
+        "evaluated",
+        "verified",
+        "promoted"
+      ],
+      "values": [
+        [
+          "represented",
+          "applicable",
+          "proposed",
+          "dispatched",
+          "evaluated",
+          "verified",
+          "promoted"
+        ]
+      ]
+    },
+    "expansion_step_multiplier": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 8,
+      "active": 2
+    },
+    "json_indent_spaces": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 8,
+      "active": 2
+    },
+    "default_seed": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 2147483647,
+      "active": 1337
+    },
+    "card_width_px": {
+      "type": "integer_range",
+      "low": 320,
+      "high": 3840,
+      "active": 1280
+    },
+    "card_height_px": {
+      "type": "integer_range",
+      "low": 240,
+      "high": 2160,
+      "active": 720
+    },
+    "card_fps": {
+      "type": "integer_range",
+      "low": 10,
+      "high": 120,
+      "active": 30
+    },
+    "card_duration_s": {
+      "type": "float_range",
+      "low": 1.0,
+      "high": 30.0,
+      "active": 6.0
+    },
+    "card_particle_count": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 256,
+      "active": 48
+    },
+    "card_ring_count": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 12,
+      "active": 5
+    },
+    "card_bar_count": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 64,
+      "active": 16
+    },
+    "card_link_max_distance_ratio": {
+      "type": "float_range",
+      "low": 0.05,
+      "high": 0.45,
+      "active": 0.18
+    },
+    "card_title_max_chars": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 160,
+      "active": 72
+    },
+    "card_subtitle_max_chars": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 240,
+      "active": 120
+    },
+    "card_palette_id": {
+      "type": "choice",
+      "values": [
+        "slate_cyan",
+        "obsidian_amber",
+        "paper_cobalt",
+        "midnight_emerald"
+      ],
+      "active": "slate_cyan"
+    },
+    "card_hash_prefix_chars": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 32,
+      "active": 12
+    },
+    "card_quantize_scale": {
+      "type": "integer_range",
+      "low": 10,
+      "high": 10000,
+      "active": 1000
+    },
+    "card_draft_label": {
+      "type": "choice",
+      "values": [
+        "draft_only"
+      ],
+      "active": "draft_only"
+    },
+    "card_typography_scale": {
+      "type": "float_range",
+      "low": 0.5,
+      "high": 2.0,
+      "active": 1.0
+    },
+    "card_orbit_radius_ratio": {
+      "type": "float_range",
+      "low": 0.1,
+      "high": 0.48,
+      "active": 0.34
+    },
+    "card_particle_min_radius_px": {
+      "type": "float_range",
+      "low": 1.0,
+      "high": 8.0,
+      "active": 1.5
+    },
+    "card_particle_max_radius_px": {
+      "type": "float_range",
+      "low": 2.0,
+      "high": 18.0,
+      "active": 5.5
+    },
+    "card_safe_margin_ratio": {
+      "type": "float_range",
+      "low": 0.04,
+      "high": 0.2,
+      "active": 0.08
+    },
+    "card_intro_settle_ratio": {
+      "type": "float_range",
+      "low": 0.05,
+      "high": 0.4,
+      "active": 0.18
+    },
+    "card_outro_fade_ratio": {
+      "type": "float_range",
+      "low": 0.05,
+      "high": 0.4,
+      "active": 0.14
+    },
+    "card_loop_cycles_base": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 8,
+      "active": 2
+    },
+    "card_max_dpr": {
+      "type": "float_range",
+      "low": 1.0,
+      "high": 3.0,
+      "active": 2.0
+    },
+    "card_frame_dt_ms_cap": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 250,
+      "active": 100
+    }
+  },
+  "constraints": [
+    {
+      "id": "particle_radius_max_ge_min",
+      "kind": "greater_or_equal",
+      "left": "card_particle_max_radius_px",
+      "right": "card_particle_min_radius_px"
+    },
+    {
+      "id": "subtitle_max_ge_title_max",
+      "kind": "greater_or_equal",
+      "left": "card_subtitle_max_chars",
+      "right": "card_title_max_chars"
+    }
+  ],
+  "regimes": {
+    "regime_landscape_hd": {
+      "cell_id": "cell_intro_landscape_hd",
+      "overrides": {
+        "card_width_px": 1280,
+        "card_height_px": 720,
+        "card_fps": 30,
+        "card_duration_s": 6.0,
+        "card_particle_count": 48,
+        "card_ring_count": 5
+      }
+    },
+    "regime_vertical_card": {
+      "cell_id": "cell_intro_vertical",
+      "overrides": {
+        "card_width_px": 720,
+        "card_height_px": 1280,
+        "card_fps": 30,
+        "card_duration_s": 6.0,
+        "card_particle_count": 42,
+        "card_ring_count": 4
+      }
+    },
+    "regime_square_card": {
+      "cell_id": "cell_intro_square",
+      "overrides": {
+        "card_width_px": 1080,
+        "card_height_px": 1080,
+        "card_fps": 30,
+        "card_duration_s": 5.0,
+        "card_particle_count": 56,
+        "card_ring_count": 5
+      }
+    }
+  },
+  "ledger": {
+    "cell_intro_landscape_hd": {
+      "state": "promoted",
+      "regime": "regime_landscape_hd",
+      "evidence": "Baseline 16:9 single-file Canvas2D looping intro card profile.",
+      "cost_ms": 0.35
+    },
+    "cell_intro_vertical": {
+      "state": "verified",
+      "regime": "regime_vertical_card",
+      "evidence": "Bounded 9:16 vertical profile checked against all constraints.",
+      "cost_ms": 0.34
+    },
+    "cell_intro_square": {
+      "state": "verified",
+      "regime": "regime_square_card",
+      "evidence": "Bounded 1:1 square profile checked against all constraints.",
+      "cost_ms": 0.36
+    }
+  },
+  "defaults": {
+    "title": "Deterministic Motion Study",
+    "subtitle": "Zero-asset seeded HTML5 Canvas2D loop card",
+    "font_stack": "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "mono_stack": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+  },
+  "palettes": {
+    "slate_cyan": {
+      "background_start": "#0b1220",
+      "background_end": "#17253d",
+      "surface": "#111c30",
+      "ink_primary": "#f1f5f9",
+      "ink_muted": "#94a3b8",
+      "accent_primary": "#38bdf8",
+      "accent_secondary": "#818cf8",
+      "grid_line": "#1e293b",
+      "badge_bg": "#1e293b",
+      "badge_fg": "#38bdf8"
+    },
+    "obsidian_amber": {
+      "background_start": "#111113",
+      "background_end": "#231c15",
+      "surface": "#191716",
+      "ink_primary": "#fafaf9",
+      "ink_muted": "#a8a29e",
+      "accent_primary": "#f59e0b",
+      "accent_secondary": "#fb7185",
+      "grid_line": "#292524",
+      "badge_bg": "#292524",
+      "badge_fg": "#fbbf24"
+    },
+    "paper_cobalt": {
+      "background_start": "#f5f4ed",
+      "background_end": "#e5e9f2",
+      "surface": "#ffffff",
+      "ink_primary": "#0f172a",
+      "ink_muted": "#475569",
+      "accent_primary": "#1d4ed8",
+      "accent_secondary": "#0891b2",
+      "grid_line": "#cbd5e1",
+      "badge_bg": "#e2e8f0",
+      "badge_fg": "#1e3a8a"
+    },
+    "midnight_emerald": {
+      "background_start": "#061512",
+      "background_end": "#0d2922",
+      "surface": "#0a1f1a",
+      "ink_primary": "#ecfdf5",
+      "ink_muted": "#6ee7b7",
+      "accent_primary": "#10b981",
+      "accent_secondary": "#2dd4bf",
+      "grid_line": "#11332a",
+      "badge_bg": "#11332a",
+      "badge_fg": "#6ee7b7"
+    }
+  }
+}
