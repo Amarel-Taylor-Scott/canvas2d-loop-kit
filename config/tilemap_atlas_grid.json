@@ -1,0 +1,284 @@
+{
+  "schema_id": "universal.tilemap_atlas_grid.v1",
+  "generation": 1,
+  "active_cell_id": "cell_tilemap_balanced_v1",
+  "description": "Domain-agnostic configuration grid governing Tiled-compatible deterministic procedural tilemaps and sprite-atlas UV manifests.",
+  "parameters": {
+    "grid_ledger_lifecycle": {
+      "type": "choice",
+      "active": [
+        "represented",
+        "applicable",
+        "proposed",
+        "dispatched",
+        "evaluated",
+        "verified",
+        "promoted"
+      ],
+      "values": [
+        [
+          "represented",
+          "applicable",
+          "proposed",
+          "dispatched",
+          "evaluated",
+          "verified",
+          "promoted"
+        ]
+      ]
+    },
+    "expansion_step_multiplier": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 8,
+      "active": 2
+    },
+    "json_indent_spaces": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 8,
+      "active": 2
+    },
+    "default_seed": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 2147483647,
+      "active": 1337
+    },
+    "map_width_tiles": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 256,
+      "active": 24
+    },
+    "map_height_tiles": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 256,
+      "active": 16
+    },
+    "tile_size_px": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 128,
+      "active": 32
+    },
+    "wall_density_permille": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 450,
+      "active": 140
+    },
+    "hazard_count": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 64,
+      "active": 6
+    },
+    "collectible_count": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 64,
+      "active": 8
+    },
+    "atlas_columns": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 32,
+      "active": 4
+    },
+    "atlas_rows": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 32,
+      "active": 4
+    },
+    "atlas_padding_px": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 16,
+      "active": 2
+    },
+    "atlas_margin_px": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 16,
+      "active": 2
+    },
+    "uv_round_decimals": {
+      "type": "integer_range",
+      "low": 3,
+      "high": 8,
+      "active": 6
+    },
+    "hash_prefix_chars": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 32,
+      "active": 16
+    },
+    "tiled_compression_level": {
+      "type": "integer_range",
+      "low": -1,
+      "high": 9,
+      "active": -1
+    },
+    "tiled_next_layer_id": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 16,
+      "active": 3
+    },
+    "lcg_modulus": {
+      "type": "integer_range",
+      "low": 65537,
+      "high": 2147483647,
+      "active": 2147483647
+    },
+    "lcg_multiplier": {
+      "type": "integer_range",
+      "low": 101,
+      "high": 2147483646,
+      "active": 48271
+    },
+    "permille_denominator": {
+      "type": "integer_range",
+      "low": 1000,
+      "high": 1000,
+      "active": 1000
+    },
+    "tile_gid_floor": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 64,
+      "active": 1
+    },
+    "tile_gid_wall": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 64,
+      "active": 2
+    },
+    "tile_gid_accent": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 64,
+      "active": 3
+    },
+    "tile_gid_goal": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 64,
+      "active": 4
+    },
+    "border_thickness_tiles": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 4,
+      "active": 1
+    },
+    "spawn_inset_tiles": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 8,
+      "active": 2
+    },
+    "accent_modulo": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 16,
+      "active": 5
+    },
+    "two_scalar": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 2,
+      "active": 2
+    }
+  },
+  "constraints": [
+    {
+      "id": "map_width_ge_spawn_inset",
+      "kind": "greater_or_equal",
+      "left": "map_width_tiles",
+      "right": "spawn_inset_tiles"
+    },
+    {
+      "id": "map_height_ge_spawn_inset",
+      "kind": "greater_or_equal",
+      "left": "map_height_tiles",
+      "right": "spawn_inset_tiles"
+    }
+  ],
+  "regimes": {
+    "regime_balanced_arena": {
+      "cell_id": "cell_tilemap_balanced_v1",
+      "overrides": {
+        "map_width_tiles": 24,
+        "map_height_tiles": 16,
+        "tile_size_px": 32,
+        "wall_density_permille": 140
+      }
+    },
+    "regime_compact_room": {
+      "cell_id": "cell_tilemap_compact_v1",
+      "overrides": {
+        "map_width_tiles": 16,
+        "map_height_tiles": 12,
+        "tile_size_px": 16,
+        "wall_density_permille": 110,
+        "hazard_count": 3,
+        "collectible_count": 5
+      }
+    },
+    "regime_wide_grid": {
+      "cell_id": "cell_tilemap_wide_v1",
+      "overrides": {
+        "map_width_tiles": 40,
+        "map_height_tiles": 24,
+        "tile_size_px": 32,
+        "wall_density_permille": 180,
+        "hazard_count": 12,
+        "collectible_count": 14
+      }
+    }
+  },
+  "ledger": {
+    "cell_tilemap_balanced_v1": {
+      "state": "promoted",
+      "regime": "regime_balanced_arena",
+      "evidence": "Baseline 24x16 orthogonal Tiled map and 4x4 sprite atlas UV manifest.",
+      "cost_ms": 0.28
+    },
+    "cell_tilemap_compact_v1": {
+      "state": "verified",
+      "regime": "regime_compact_room",
+      "evidence": "Compact 16x12 grid profile verified against bounds and collision clearance.",
+      "cost_ms": 0.19
+    },
+    "cell_tilemap_wide_v1": {
+      "state": "verified",
+      "regime": "regime_wide_grid",
+      "evidence": "Wide 40x24 grid profile verified against bounds and corridor connectivity.",
+      "cost_ms": 0.44
+    }
+  },
+  "export_metadata": {
+    "tiled_version": "1.10.2",
+    "map_format_version": "1.10",
+    "orientation": "orthogonal",
+    "renderorder": "right-down",
+    "tileset_name": "procedural_core_atlas",
+    "atlas_image_name": "procedural_core_atlas.png",
+    "default_sprites": [
+      { "name": "floor_base", "col": 0, "row": 0, "tag": "terrain" },
+      { "name": "wall_solid", "col": 1, "row": 0, "tag": "collider" },
+      { "name": "accent_trim", "col": 2, "row": 0, "tag": "terrain" },
+      { "name": "goal_beacon", "col": 3, "row": 0, "tag": "objective" },
+      { "name": "actor_idle", "col": 0, "row": 1, "tag": "actor" },
+      { "name": "actor_move", "col": 1, "row": 1, "tag": "actor" },
+      { "name": "hazard_pulse", "col": 2, "row": 1, "tag": "hazard" },
+      { "name": "node_pickup", "col": 3, "row": 1, "tag": "collectible" }
+    ]
+  }
+}

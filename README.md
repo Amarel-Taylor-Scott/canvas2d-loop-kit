@@ -18,6 +18,7 @@ Every physics, viewport, tick-rate, layout, object pool, input buffer, audio syn
   - `arena_waves`: bounded arena with directional projectile emission, pooled hazard waves, and energy node collection.
 - **Zero-dependency static server** (`serve.mjs`): localhost HTTP server bound to `127.0.0.1` with path traversal protection.
 - **Deterministic intro card exporter** (`intro_card.py`, `templates/intro_card.html`): exports a self-contained single-file HTML5 Canvas2D looping card (`draft_only`) with zero external assets, embedded Mulberry32 PRNG, customizable title/subtitle/palette/FPS/duration/dimensions, and seamless periodic looping.
+- **Tiled-compatible procedural tilemap and sprite-atlas UV exporter** (`tilemap_atlas.py`, `config/tilemap_atlas_grid.json`): exports deterministic orthogonal Tiled 1.10 JSON maps (`.tmj`/`.json`) with guaranteed spawn-to-goal corridors and paired sprite-atlas pixel/UV manifests with fail-closed validation.
 - **Conformance gates** (`gates.py`): AST check enforcing zero hardcoded numeric magic literals in `src/canvas2d_loop_kit/*.py`, domain-agnostic naming checks, and template purity/bounds verification.
 
 ## Quick Start
@@ -50,6 +51,20 @@ PYTHONPATH=src python3 -m canvas2d_loop_kit.cli intro-card ./intro.html \
   --duration 6 \
   --seed 2026 \
   --manifest-out ./intro_manifest.json
+
+# Export a Tiled 1.10 procedural tilemap and paired sprite-atlas UV manifest
+PYTHONPATH=src python3 -m canvas2d_loop_kit.cli export-tilemap ./arena_map.tmj \
+  --seed 1337 \
+  --width 24 \
+  --height 16 \
+  --tile-size 32 \
+  --atlas-out ./sprite_atlas_uv.json
+
+# Export a standalone sprite-atlas pixel and normalized UV manifest
+PYTHONPATH=src python3 -m canvas2d_loop_kit.cli export-atlas ./sprite_atlas_uv.json \
+  --tile-size 32 \
+  --columns 4 \
+  --rows 4
 ```
 
 Or run a scaffolded project directly with Node:

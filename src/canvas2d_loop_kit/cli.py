@@ -23,6 +23,15 @@ from .intro_card import (
     render_intro_card_html,
 )
 from .scaffold import default_templates_dir, list_modes, scaffold_project, validate_scaffold_dir
+from .tilemap_atlas import (
+    build_sprite_atlas_manifest,
+    build_tiled_tilemap,
+    export_sprite_atlas_manifest,
+    export_tiled_tilemap,
+    load_tilemap_atlas_grid,
+    validate_sprite_atlas_manifest,
+    validate_tiled_tilemap,
+)
 
 
 def _emit_json(payload: object, indent_spaces: int) -> None:
@@ -114,6 +123,48 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
     intro_parser.add_argument("--regime", type=str, default=None, help="Intro card grid regime preset")
     intro_parser.add_argument("--intro-grid", type=str, default="", help="Optional path to intro_card_grid.json")
     intro_parser.add_argument("--manifest-out", type=str, default="", help="Optional JSON manifest receipt path")
+
+    tilemap_parser = subparsers.add_parser(
+        "export-tilemap",
+        help="Export a Tiled-compatible deterministic procedural tilemap JSON (.tmj/.json).",
+    )
+    tilemap_parser.add_argument("output", type=str, help="Destination JSON file path, or '-' for stdout")
+    tilemap_parser.add_argument("--seed", type=int, default=None, help="Deterministic integer seed")
+    tilemap_parser.add_argument("--width", dest="width_tiles", type=int, default=None, help="Map width in tiles")
+    tilemap_parser.add_argument("--height", dest="height_tiles", type=int, default=None, help="Map height in tiles")
+    tilemap_parser.add_argument("--tile-size", dest="tile_size_px", type=int, default=None, help="Tile size in px")
+    tilemap_parser.add_argument(
+        "--wall-density",
+        dest="wall_density_permille",
+        type=int,
+        default=None,
+        help="Interior obstacle density in permille (0..450)",
+    )
+    tilemap_parser.add_argument("--hazards", dest="hazard_count", type=int, default=None, help="Hazard object count")
+    tilemap_parser.add_argument(
+        "--collectibles",
+        dest="collectible_count",
+        type=int,
+        default=None,
+        help="Collectible object count",
+    )
+    tilemap_parser.add_argument("--regime", type=str, default=None, help="Tilemap grid regime preset")
+    tilemap_parser.add_argument("--tilemap-grid", type=str, default="", help="Optional tilemap_atlas_grid.json path")
+    tilemap_parser.add_argument("--atlas-out", type=str, default="", help="Optional paired sprite-atlas manifest path")
+
+    atlas_parser = subparsers.add_parser(
+        "export-atlas",
+        help="Export a deterministic sprite-atlas pixel and normalized UV manifest JSON.",
+    )
+    atlas_parser.add_argument("output", type=str, help="Destination JSON file path, or '-' for stdout")
+    atlas_parser.add_argument("--tile-size", dest="tile_size_px", type=int, default=None, help="Sprite tile size in px")
+    atlas_parser.add_argument("--columns", type=int, default=None, help="Atlas columns")
+    atlas_parser.add_argument("--rows", type=int, default=None, help="Atlas rows")
+    atlas_parser.add_argument("--padding", dest="padding_px", type=int, default=None, help="Cell spacing in px")
+    atlas_parser.add_argument("--margin", dest="margin_px", type=int, default=None, help="Outer atlas margin in px")
+    atlas_parser.add_argument("--image-name", type=str, default=None, help="Atlas sheet filename")
+    atlas_parser.add_argument("--regime", type=str, default=None, help="Tilemap grid regime preset")
+    atlas_parser.add_argument("--tilemap-grid", type=str, default="", help="Optional tilemap_atlas_grid.json path")
     return parser
 
 
@@ -255,6 +306,80 @@ def _cmd_intro_card(args: argparse.Namespace, grid: NodeGrid) -> int:
     return 0
 
 
+def _cmd_export_tilemap(args: argparse.Namespace) -> int:
+    grid_path = args.tilemap_grid if args.tilemap_grid else None
+    atlas_out = args.atlas_out if args.atlas_out else None
+    tm_grid = load_tilemap_atlas_grid(grid_path)
+    indent = tm_grid.get_int("json_indent_spaces")
+    if args.output == "-":
+        tilemap = build_tiled_tilemap(
+            seed=args.seed,
+            width_tiles=args.width_tiles,
+            height_tiles=args.height_tiles,
+            tile_size_px=args.tile_size_px,
+            wall_density_permille=args.wall_density_permille,
+            hazard_count=args.hazard_count,
+            collectible_count=args.collectible_count,
+            regime=args.regime,
+            grid_path=grid_path,
+        )
+        check = validate_tiled_tilemap(tilemap)
+        if not check["valid"]:
+            raise ValueError(f"Tilemap validation failed: {check['errors']}")
+        _emit_json(tilemap, indent)
+        return 0
+    receipt = export_tiled_tilemap(
+        args.output,
+        seed=args.seed,
+        width_tiles=args.width_tiles,
+        height_tiles=args.height_tiles,
+        tile_size_px=args.tile_size_px,
+        wall_density_permille=args.wall_density_permille,
+        hazard_count=args.hazard_count,
+        collectible_count=args.collectible_count,
+        regime=args.regime,
+        grid_path=grid_path,
+        atlas_out=atlas_out,
+    )
+    _emit_json(receipt, indent)
+    return 0
+
+
+def _cmd_export_atlas(args: argparse.Namespace) -> int:
+    grid_path = args.tilemap_grid if args.tilemap_grid else None
+    tm_grid = load_tilemap_atlas_grid(grid_path)
+    indent = tm_grid.get_int("json_indent_spaces")
+    if args.output == "-":
+        manifest = build_sprite_atlas_manifest(
+            tile_size_px=args.tile_size_px,
+            columns=args.columns,
+            rows=args.rows,
+            padding_px=args.padding_px,
+            margin_px=args.margin_px,
+            image_name=args.image_name,
+            regime=args.regime,
+            grid_path=grid_path,
+        )
+        check = validate_sprite_atlas_manifest(manifest)
+        if not check["valid"]:
+            raise ValueError(f"Sprite atlas validation failed: {check['errors']}")
+        _emit_json(manifest, indent)
+        return 0
+    receipt = export_sprite_atlas_manifest(
+        args.output,
+        tile_size_px=args.tile_size_px,
+        columns=args.columns,
+        rows=args.rows,
+        padding_px=args.padding_px,
+        margin_px=args.margin_px,
+        image_name=args.image_name,
+        regime=args.regime,
+        grid_path=grid_path,
+    )
+    _emit_json(receipt, indent)
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint returning 0 on success and 1 on error."""
     pre_parser = argparse.ArgumentParser(add_help=False)
@@ -279,6 +404,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return _cmd_grid_status(args, grid)
         if args.command == "intro-card":
             return _cmd_intro_card(args, grid)
+        if args.command == "export-tilemap":
+            return _cmd_export_tilemap(args)
+        if args.command == "export-atlas":
+            return _cmd_export_atlas(args)
     except (OSError, ValueError, GridValidationError) as exc:
         sys.stderr.write(f"Error: {exc}\n")
         return 1
