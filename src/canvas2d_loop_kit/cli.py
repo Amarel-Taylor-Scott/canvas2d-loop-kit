@@ -23,6 +23,11 @@ from .intro_card import (
     render_intro_card_html,
 )
 from .scaffold import default_templates_dir, list_modes, scaffold_project, validate_scaffold_dir
+from .som_action_tape import (
+    export_virtual_clock_action_tape,
+    load_som_action_tape_grid,
+    verify_virtual_clock_action_tape,
+)
 from .tilemap_atlas import (
     build_sprite_atlas_manifest,
     build_tiled_tilemap,
@@ -165,6 +170,25 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
     atlas_parser.add_argument("--image-name", type=str, default=None, help="Atlas sheet filename")
     atlas_parser.add_argument("--regime", type=str, default=None, help="Tilemap grid regime preset")
     atlas_parser.add_argument("--tilemap-grid", type=str, default="", help="Optional tilemap_atlas_grid.json path")
+
+    som_export = subparsers.add_parser(
+        "export-som-tape",
+        help="Export a deterministic Set-of-Mark (SoM) virtual-clock action tape with 0-100 analog stability confidence and RFC 8785 JCS digest.",
+    )
+    som_export.add_argument("input_json", type=str, help="Input JSON file of virtual-clock frames (list or object with frames), or '-' for stdin")
+    som_export.add_argument("--out", type=str, default="", help="Optional destination path to write the sealed action-tape JSON")
+    som_export.add_argument("--mode", type=str, default="step_collector", help="Simulation mode identifier")
+    som_export.add_argument("--seed", type=int, default=None, help="Deterministic integer seed")
+    som_export.add_argument("--regime", type=str, default=None, help="SoM tape grid regime (regime_som_default 70/100, regime_som_strict 85/100)")
+    som_export.add_argument("--usable-floor", type=float, default=None, help="Optional 0-100 usable frame-stability floor override")
+    som_export.add_argument("--som-grid", type=str, default="", help="Optional path to som_action_tape_grid.json")
+
+    som_verify = subparsers.add_parser(
+        "verify-som-tape",
+        help="Verify an RFC 8785 JCS hash-chained Set-of-Mark virtual-clock action tape JSON.",
+    )
+    som_verify.add_argument("tape_json", type=str, help="Path to sealed action-tape JSON file, or '-' for stdin")
+    som_verify.add_argument("--som-grid", type=str, default="", help="Optional path to som_action_tape_grid.json")
     return parser
 
 
@@ -380,6 +404,44 @@ def _cmd_export_atlas(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_export_som_tape(args: argparse.Namespace) -> int:
+    som_grid = load_som_action_tape_grid(args.som_grid if args.som_grid else None)
+    indent = som_grid.get_int("json_indent_spaces")
+    raw_text = sys.stdin.read() if args.input_json == "-" else Path(args.input_json).read_text(encoding="utf-8")
+    parsed = json.loads(raw_text)
+    if isinstance(parsed, dict):
+        frames = parsed.get("frames", [])
+        seed = args.seed if args.seed is not None else parsed.get("seed")
+        mode_id = str(parsed.get("mode_id") or args.mode)
+    elif isinstance(parsed, list):
+        frames = parsed
+        seed = args.seed
+        mode_id = args.mode
+    else:
+        raise ValueError("Input JSON must be a list of frames or an object containing 'frames'")
+    bundle = export_virtual_clock_action_tape(
+        frames,
+        seed=seed,
+        mode_id=mode_id,
+        regime=args.regime,
+        usable_floor_override=args.usable_floor,
+        output_path=args.out if args.out else None,
+        grid=som_grid,
+    )
+    _emit_json(bundle, indent)
+    return 0 if bundle["meets_usable_confidence_floor"] else 1
+
+
+def _cmd_verify_som_tape(args: argparse.Namespace) -> int:
+    som_grid = load_som_action_tape_grid(args.som_grid if args.som_grid else None)
+    indent = som_grid.get_int("json_indent_spaces")
+    raw_text = sys.stdin.read() if args.tape_json == "-" else Path(args.tape_json).read_text(encoding="utf-8")
+    bundle = json.loads(raw_text)
+    result = verify_virtual_clock_action_tape(bundle, grid=som_grid)
+    _emit_json(result, indent)
+    return 0 if result["valid"] else 1
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint returning 0 on success and 1 on error."""
     pre_parser = argparse.ArgumentParser(add_help=False)
@@ -408,6 +470,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return _cmd_export_tilemap(args)
         if args.command == "export-atlas":
             return _cmd_export_atlas(args)
+        if args.command == "export-som-tape":
+            return _cmd_export_som_tape(args)
+        if args.command == "verify-som-tape":
+            return _cmd_verify_som_tape(args)
     except (OSError, ValueError, GridValidationError) as exc:
         sys.stderr.write(f"Error: {exc}\n")
         return 1

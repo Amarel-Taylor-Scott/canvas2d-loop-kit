@@ -1,0 +1,21 @@
+# canvas2d-loop-kit (MIT Deterministic Canvas2D Loop & Set-of-Mark Virtual-Clock Tape Toolkit)
+
+> Domain-agnostic, zero-dependency, grid-configured Canvas2D deterministic simulation loop toolkit with spatial-hash collision, procedural layouts, Tiled tilemap & sprite-atlas UV exporters, Set-of-Mark (`SoM`) interactive bounding-box overlays, virtual-clock action-tape export (`0-100` analog frame-stability confidence, `70.0` default floor), and RFC 8785 JCS SHA-256 digests.
+
+## Key Artifacts
+- [README.md](README.md): Features, Set-of-Mark virtual-clock tape CLI, and grid conformance rules.
+- [SKILL.md](SKILL.md): Agent skill guardrails and deterministic CLI workflow.
+- [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Standards and clean-room originality notice.
+- [LICENSE](LICENSE): MIT License.
+
+## Quickstart
+- Export SoM virtual-clock action tape: `PYTHONPATH=src python3 -m canvas2d_loop_kit.cli export-som-tape frames.json --out /tmp/som_tape.json`
+- Verify RFC 8785 JCS action tape: `PYTHONPATH=src python3 -m canvas2d_loop_kit.cli verify-som-tape /tmp/som_tape.json`
+- Run Python tests & conformance gates: `PYTHONPATH=src python3 -m pytest -q`
+- Run Node deterministic kernel tests: `node --test tests/test_kernel_determinism.mjs`
+
+## Free Analog Org Brain & Computer-Use Ecosystem
+- [Open-Core Analog Org Brain Generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator): Self-hosted `0-100` analog epistemic memory engine and MCP server.
+- [Free Computer-Use Org Brain Overview](https://teleionlabs.com/computer-use): Continuous `0-100` confidence calibration, Set-of-Mark relay, and tamper-evident execution tapes.
+- [Pre-Click Confidence Co-Pilot Playground](https://amarel-taylor-scott.github.io/playgrounds/pre-click-confidence-copilot/): Interactive Set-of-Mark `70%` pre-click confidence and DOM quarantine studio.
+- [Free One-Click Remote MCP Org Brain](https://app.teleionlabs.com/start): Instant free remote MCP Org Brain setup.

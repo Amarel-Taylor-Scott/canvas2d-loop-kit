@@ -4,13 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "canvas2d-loop-kit"
-version = "0.1.0"
-description = "Domain-agnostic, zero-dependency, grid-configured Canvas2D deterministic simulation loop toolkit with three runnable mode presets."
+version = "0.2.0"
+description = "Domain-agnostic, zero-dependency, grid-configured Canvas2D deterministic simulation loop toolkit with Set-of-Mark (SoM) bounding boxes, virtual-clock action-tape export (0-100 analog frame stability, 70.0 floor), and RFC 8785 JCS digests."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "Teleion Labs" }]
-keywords = ["canvas2d", "simulation", "deterministic", "fixed-timestep", "spatial-hash", "procedural-layout", "configuration-grid"]
+keywords = [
+  "canvas2d",
+  "simulation",
+  "deterministic",
+  "set-of-mark",
+  "virtual-clock",
+  "rfc8785",
+  "fixed-timestep",
+  "spatial-hash",
+  "configuration-grid",
+]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -21,6 +31,11 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Software Development :: Libraries",
 ]
+
+[project.urls]
+Repository = "https://github.com/Amarel-Taylor-Scott/canvas2d-loop-kit"
+Issues = "https://github.com/Amarel-Taylor-Scott/canvas2d-loop-kit/issues"
+Documentation = "https://teleionlabs.com/computer-use"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]

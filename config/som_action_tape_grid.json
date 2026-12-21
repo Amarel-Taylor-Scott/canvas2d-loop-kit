@@ -1,0 +1,286 @@
+{
+  "schema_id": "universal.canvas2d_som_action_tape_grid.v1",
+  "generation": 1,
+  "active_cell_id": "cell_som_tape_baseline_v1",
+  "description": "Domain-agnostic configuration grid governing Set-of-Mark (SoM) interactive bounding-box overlays, virtual-clock action-tape export, 0-100 analog frame-stability confidence (70.0 default usable floor), and RFC 8785 JCS sealing.",
+  "parameters": {
+    "grid_ledger_lifecycle": {
+      "type": "choice",
+      "active": [
+        "represented",
+        "applicable",
+        "proposed",
+        "dispatched",
+        "evaluated",
+        "verified",
+        "promoted"
+      ],
+      "values": [
+        [
+          "represented",
+          "applicable",
+          "proposed",
+          "dispatched",
+          "evaluated",
+          "verified",
+          "promoted"
+        ]
+      ]
+    },
+    "expansion_step_multiplier": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 8,
+      "active": 2
+    },
+    "json_indent_spaces": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 8,
+      "active": 2
+    },
+    "scale_max": {
+      "type": "float_range",
+      "low": 100.0,
+      "high": 100.0,
+      "active": 100.0
+    },
+    "usable_stability_floor_0_100": {
+      "type": "float_range",
+      "low": 50.0,
+      "high": 95.0,
+      "active": 70.0
+    },
+    "strict_stability_floor_0_100": {
+      "type": "float_range",
+      "low": 70.0,
+      "high": 99.0,
+      "active": 85.0
+    },
+    "round_digits": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 6,
+      "active": 2
+    },
+    "sha256_hex_length": {
+      "type": "integer_range",
+      "low": 64,
+      "high": 64,
+      "active": 64
+    },
+    "ms_per_second": {
+      "type": "float_range",
+      "low": 1000.0,
+      "high": 1000.0,
+      "active": 1000.0
+    },
+    "default_viewport_width_px": {
+      "type": "integer_range",
+      "low": 320,
+      "high": 1920,
+      "active": 960
+    },
+    "default_viewport_height_px": {
+      "type": "integer_range",
+      "low": 240,
+      "high": 1080,
+      "active": 540
+    },
+    "default_tick_rate_hz": {
+      "type": "integer_range",
+      "low": 20,
+      "high": 120,
+      "active": 60
+    },
+    "default_seed": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 2147483647,
+      "active": 1337
+    },
+    "max_som_marks": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 256,
+      "active": 32
+    },
+    "max_tape_frames": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 100000,
+      "active": 10000
+    },
+    "min_bbox_px": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 64,
+      "active": 4
+    },
+    "radius_to_diameter_factor": {
+      "type": "float_range",
+      "low": 2.0,
+      "high": 2.0,
+      "active": 2.0
+    },
+    "max_dt_drift_ratio": {
+      "type": "float_range",
+      "low": 0.01,
+      "high": 0.5,
+      "active": 0.15
+    },
+    "max_stall_streak_before_penalty": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 16,
+      "active": 2
+    },
+    "penalty_dt_jitter_0_100": {
+      "type": "float_range",
+      "low": 2.0,
+      "high": 50.0,
+      "active": 12.0
+    },
+    "penalty_oob_bbox_0_100": {
+      "type": "float_range",
+      "low": 2.0,
+      "high": 50.0,
+      "active": 18.0
+    },
+    "penalty_stall_frame_0_100": {
+      "type": "float_range",
+      "low": 2.0,
+      "high": 50.0,
+      "active": 22.0
+    },
+    "penalty_non_monotonic_tick_0_100": {
+      "type": "float_range",
+      "low": 10.0,
+      "high": 100.0,
+      "active": 40.0
+    },
+    "tape_genesis_fill_char": {
+      "type": "choice",
+      "values": ["0"],
+      "active": "0"
+    },
+    "receipt_schema_id": {
+      "type": "choice",
+      "values": ["universal.canvas2d_som_action_tape.v1"],
+      "active": "universal.canvas2d_som_action_tape.v1"
+    },
+    "step_schema_id": {
+      "type": "choice",
+      "values": ["universal.computer_use_tape_step.v1"],
+      "active": "universal.computer_use_tape_step.v1"
+    },
+    "jcs_min_scientific_exp_inclusive": {
+      "type": "integer_range",
+      "low": 21,
+      "high": 21,
+      "active": 21
+    },
+    "jcs_max_small_scientific_exp_exclusive": {
+      "type": "integer_range",
+      "low": -6,
+      "high": -6,
+      "active": -6
+    },
+    "jcs_control_char_limit": {
+      "type": "integer_range",
+      "low": 32,
+      "high": 32,
+      "active": 32
+    },
+    "jcs_unicode_escape_width": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 4,
+      "active": 4
+    },
+    "jcs_surrogate_low": {
+      "type": "integer_range",
+      "low": 55296,
+      "high": 55296,
+      "active": 55296
+    },
+    "jcs_surrogate_high": {
+      "type": "integer_range",
+      "low": 57343,
+      "high": 57343,
+      "active": 57343
+    },
+    "jcs_max_nesting_depth": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 128,
+      "active": 64
+    },
+    "jcs_separators": {
+      "type": "choice",
+      "values": [[",", ":"]],
+      "active": [",", ":"]
+    },
+    "jcs_char_escape_pairs": {
+      "type": "choice",
+      "values": [
+        [
+          ["\"", "\\\""],
+          ["\\", "\\\\"],
+          ["\b", "\\b"],
+          ["\f", "\\f"],
+          ["\n", "\\n"],
+          ["\r", "\\r"],
+          ["\t", "\\t"]
+        ]
+      ],
+      "active": [
+        ["\"", "\\\""],
+        ["\\", "\\\\"],
+        ["\b", "\\b"],
+        ["\f", "\\f"],
+        ["\n", "\\n"],
+        ["\r", "\\r"],
+        ["\t", "\\t"]
+      ]
+    }
+  },
+  "constraints": [
+    {
+      "id": "strict_floor_ge_default_floor",
+      "kind": "greater_or_equal",
+      "left": "strict_stability_floor_0_100",
+      "right": "usable_stability_floor_0_100"
+    }
+  ],
+  "regimes": {
+    "regime_som_default": {
+      "cell_id": "cell_som_tape_baseline_v1",
+      "overrides": {
+        "usable_stability_floor_0_100": 70.0,
+        "default_tick_rate_hz": 60
+      }
+    },
+    "regime_som_strict": {
+      "cell_id": "cell_som_tape_strict_v1",
+      "overrides": {
+        "usable_stability_floor_0_100": 85.0,
+        "max_dt_drift_ratio": 0.05
+      }
+    }
+  },
+  "ledger": {
+    "cell_som_tape_baseline_v1": {
+      "state": "promoted",
+      "regime": "regime_som_default",
+      "evidence": "Verified Set-of-Mark and virtual-clock action-tape baseline at 70.0 usable stability floor.",
+      "cost_ms": 0.35
+    },
+    "cell_som_tape_strict_v1": {
+      "state": "verified",
+      "regime": "regime_som_strict",
+      "evidence": "Stricter 85.0 stability floor and tighter dt jitter tolerance validated by unit tests.",
+      "cost_ms": 0.41
+    }
+  }
+}
