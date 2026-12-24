@@ -42,15 +42,15 @@ PYTHONPATH=src python3 -m canvas2d_loop_kit.cli serve ./my-loop
 - All tunable parameters declare bounds and active values in declarative `config/*.json` grids.
 - Cell lifecycle transitions follow `represented -> applicable -> proposed -> dispatched -> evaluated -> verified -> promoted`; promoting an unverified cell is rejected by `GridLedger`.
 
-## Reference Artifacts & Free Analog Org Brain Ecosystem
+## Reference Artifacts & Analog Org Brain Ecosystem
 
 - Agent Skill specification: [SKILL.md](SKILL.md)
 - LLM context index: [llms.txt](llms.txt)
 - Prior art & clean-room attribution: [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md)
 - **Open-Core Analog Org Brain Generator:** [Amarel-Taylor-Scott/org-brain-generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator)
-- **Free Computer-Use Org Brain Overview:** [teleionlabs.com/computer-use](https://teleionlabs.com/computer-use)
+- **Computer-Use Org Brain Overview:** [teleionlabs.com/computer-use](https://teleionlabs.com/computer-use)
 - **Interactive Pre-Click Confidence Co-Pilot Playground:** [amarel-taylor-scott.github.io/playgrounds/pre-click-confidence-copilot](https://amarel-taylor-scott.github.io/playgrounds/pre-click-confidence-copilot/)
-- **Free One-Click Remote MCP Org Brain:** [app.teleionlabs.com/start](https://app.teleionlabs.com/start)
+- [Teleion Labs](https://teleionlabs.com/): Your Org Brain is a combined graph and vector database that supercharges your bots and agents.
 
 ## License
 

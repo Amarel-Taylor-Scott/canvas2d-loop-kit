@@ -14,8 +14,8 @@
 - Run Python tests & conformance gates: `PYTHONPATH=src python3 -m pytest -q`
 - Run Node deterministic kernel tests: `node --test tests/test_kernel_determinism.mjs`
 
-## Free Analog Org Brain & Computer-Use Ecosystem
+## Analog Org Brain & Computer-Use Ecosystem
 - [Open-Core Analog Org Brain Generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator): Self-hosted `0-100` analog epistemic memory engine and MCP server.
-- [Free Computer-Use Org Brain Overview](https://teleionlabs.com/computer-use): Continuous `0-100` confidence calibration, Set-of-Mark relay, and tamper-evident execution tapes.
+- [Computer-Use Org Brain Overview](https://teleionlabs.com/computer-use): Continuous `0-100` confidence calibration, Set-of-Mark relay, and tamper-evident execution tapes.
 - [Pre-Click Confidence Co-Pilot Playground](https://amarel-taylor-scott.github.io/playgrounds/pre-click-confidence-copilot/): Interactive Set-of-Mark `70%` pre-click confidence and DOM quarantine studio.
-- [Free One-Click Remote MCP Org Brain](https://app.teleionlabs.com/start): Instant free remote MCP Org Brain setup.
+- [Teleion Labs](https://teleionlabs.com/): Your Org Brain is a combined graph and vector database that supercharges your bots and agents.
